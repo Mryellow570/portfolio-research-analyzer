@@ -1,0 +1,21 @@
+# Local portfolio data and credentials
+portfolio_data.json
+portfolio_analyzer.sqlite3
+portfolio_backup_*.sqlite3
+*.sqlite3
+*.sqlite
+*.db
+.env
+.env.*
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

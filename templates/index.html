@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio Research Terminal</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">PR</div>
+      <div>
+        <strong>Portfolio</strong>
+        <span>Research Terminal</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-page="overview"><span>Overview</span></button>
+      <button class="nav-item" data-page="positions"><span>Positions</span></button>
+      <button class="nav-item" data-page="transactions"><span>Transactions</span></button>
+      <button class="nav-item" data-page="research"><span>Stock research</span></button>
+      <button class="nav-item" data-page="watchlist"><span>Watchlist</span></button>
+      <button class="nav-item" data-page="settings"><span>Methodology</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <div>
+        <small>LOCAL WORKSPACE</small>
+        <strong>Data stored on this PC</strong>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div>
+        <small id="page-kicker">ACCOUNT</small>
+        <h1 id="page-title">Portfolio overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="market-state"><span class="status-dot"></span><span id="market-status">Yahoo Finance</span></div>
+        <button class="button secondary" id="refresh-button">Refresh</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <section class="account-strip" aria-label="Account summary">
+        <article><small>Total account value</small><strong id="summary-total">--</strong></article>
+        <article><small>Cash</small><strong id="summary-cash">--</strong></article>
+        <article><small>Market value</small><strong id="summary-market">--</strong></article>
+        <article><small>Day change</small><strong id="summary-day">--</strong></article>
+        <article><small>Total cost basis</small><strong id="summary-cost">--</strong></article>
+        <article><small>Gain / loss</small><strong id="summary-gain">--</strong></article>
+      </section>
+
+      <section class="account-details">
+        <article><small>Realized gain / loss</small><strong id="summary-realized">--</strong></article>
+        <article><small>Positions</small><strong id="summary-positions">--</strong></article>
+        <article><small>Unpriced</small><strong id="summary-unpriced">--</strong></article>
+        <article><small>Return</small><strong id="summary-return">--</strong></article>
+      </section>
+
+      <section class="account-details benchmark-strip" id="benchmark-metrics">
+        <article><small>SPY return</small><strong id="benchmark-return">--</strong></article>
+        <article><small>Volatility</small><strong id="benchmark-volatility">--</strong></article>
+        <article><small>Max drawdown</small><strong id="benchmark-drawdown">--</strong></article>
+        <article><small>Sharpe / Beta / Correlation</small><strong id="benchmark-risk">--</strong></article>
+      </section>
+
+      <div class="data-line">
+        <span id="overview-data-source">Data source: Yahoo Finance via yfinance</span>
+        <span id="overview-data-asof">Not yet refreshed</span>
+      </div>
+
+      <section class="dashboard-grid">
+        <article class="panel allocation-panel">
+          <div class="panel-header">
+            <div><small>ALLOCATION</small><h2>Asset mix</h2></div>
+          </div>
+          <div class="chart-wrap"><canvas id="allocation-chart"></canvas></div>
+        </article>
+
+        <article class="panel concentration-panel">
+          <div class="panel-header">
+            <div><small>CONCENTRATION</small><h2>Largest positions</h2></div>
+          </div>
+          <div id="largest-list" class="largest-list"></div>
+        </article>
+      </section>
+
+      <article class="panel table-panel">
+        <div class="panel-header table-header">
+          <div><small>POSITIONS</small><h2>Portfolio holdings</h2></div>
+          <button class="button secondary" id="export-overview">Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="positions-table">
+            <thead>
+              <tr>
+                <th>Symbol</th><th>Quantity</th><th>Last price</th><th>Day change</th><th>Market value</th>
+                <th>Average cost</th><th>Cost basis</th><th>Gain / loss</th><th>Return</th><th>Weight</th>
+              </tr>
+            </thead>
+            <tbody id="overview-positions"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" id="page-positions">
+      <div class="page-heading">
+        <div><small>MANAGE POSITIONS</small><h2>Holdings</h2></div>
+      </div>
+
+      <article class="panel quick-add-panel">
+        <div class="panel-header">
+          <div><small>QUICK ENTRY</small><h2>Add or expand a position</h2></div>
+        </div>
+        <form id="quick-add-form" class="form-grid">
+          <label>Symbol<input name="ticker" maxlength="20" placeholder="AAPL" autocomplete="off"></label>
+          <label>Shares<input name="shares" type="number" min="0.0001" step="1" value="0" inputmode="decimal"></label>
+          <label>Price bought at<input name="bought_at" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+          <label>Asset type<select name="asset_type"><option>Stock</option><option>ETF</option><option>Fund</option><option>Cash</option><option>Crypto</option><option>Other</option></select></label>
+          <label>Sector<input name="sector" placeholder="Optional"></label>
+          <label class="notes-field">Notes<input name="notes" placeholder="Optional position note"></label>
+          <button class="button primary" type="submit">Add and fetch price</button>
+        </form>
+      </article>
+
+      <article class="panel table-panel">
+        <div class="panel-header table-header">
+          <div><small>POSITION EDITOR</small><h2>Holdings</h2></div>
+          <div class="button-row">
+            <button class="button secondary" id="refresh-prices">Refresh prices</button>
+            <button class="button primary" id="save-holdings">Save holdings</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="editor-table">
+            <thead>
+              <tr><th>Symbol</th><th>Shares</th><th>Average cost</th><th>Current price</th><th>Asset type</th><th>Sector</th><th>Notes</th><th>Source</th><th>As of</th></tr>
+            </thead>
+            <tbody id="holdings-editor"></tbody>
+          </table>
+        </div>
+        <button class="button tertiary" id="add-editor-row">Add blank row</button>
+      </article>
+
+      <article class="panel cash-panel">
+        <div><small>CASH BALANCE</small><strong id="cash-balance-label">--</strong></div>
+        <label>Cash<input id="cash-input" type="number" min="0" step="100" value="0"></label>
+        <button class="button secondary" id="save-cash">Save cash</button>
+      </article>
+
+      <div id="position-message" class="message" aria-live="polite"></div>
+    </section>
+
+    <section class="page" id="page-transactions">
+      <div class="page-heading"><div><small>LEDGER</small><h2>Transactions</h2></div></div>
+      <article class="panel">
+        <form id="transaction-form" class="form-grid transaction-grid">
+          <label>Date<input name="trade_date" type="date"></label>
+          <label>Symbol<input name="ticker" maxlength="20" placeholder="AAPL"></label>
+          <label>Type<select name="transaction_type"><option>Buy</option><option>Sell</option><option>Dividend</option><option>Fee</option></select></label>
+          <label>Quantity<input name="quantity" type="number" min="0" step="0.0001" value="0"></label>
+          <label>Price<input name="price" type="number" min="0" step="0.01" value="0"></label>
+          <label>Fee<input name="fee" type="number" min="0" step="0.01" value="0"></label>
+          <button class="button primary" type="submit">Add transaction</button>
+        </form>
+      </article>
+      <article class="panel table-panel">
+        <div class="table-scroll">
+          <table class="positions-table"><thead><tr><th>Date</th><th>Symbol</th><th>Type</th><th>Quantity</th><th>Price</th><th>Fee</th><th></th></tr></thead><tbody id="transaction-list"></tbody></table>
+        </div>
+      </article>
+    </section>
+
+    <section class="page" id="page-research">
+      <div class="research-toolbar">
+        <div><small>SECURITY</small><h2>Stock research</h2></div>
+        <form id="research-form" class="research-form"><input name="ticker" value="MSFT" maxlength="20"><button class="button primary">Research</button></form>
+      </div>
+      <article class="panel research-summary">
+        <div><small>Company</small><strong id="research-company">--</strong></div>
+        <div><small>Exchange</small><strong id="research-exchange">--</strong></div>
+        <div><small>Latest close</small><strong id="research-price">--</strong></div>
+        <div><small>Price date</small><strong id="research-date">--</strong></div>
+      </article>
+      <article class="panel chart-panel"><div class="chart-wrap large"><canvas id="research-chart"></canvas></div></article>
+      <article class="panel news-panel"><div class="panel-header"><div><small>HEADLINES</small><h2>Recent news</h2></div></div><div id="research-news" class="news-list"></div></article>
+    </section>
+
+    <section class="page" id="page-watchlist">
+      <div class="page-heading"><div><small>MONITOR</small><h2>Watchlist</h2></div></div>
+      <article class="panel"><form id="watchlist-form" class="form-grid watchlist-grid"><label>Symbol<input name="ticker" maxlength="20" placeholder="AAPL"></label><label>Notes<input name="notes" placeholder="Optional note"></label><button class="button primary">Add ticker</button></form></article>
+      <article class="panel table-panel"><div class="table-scroll"><table class="positions-table"><thead><tr><th>Symbol</th><th>Latest close</th><th>Day change</th><th>Notes</th><th></th></tr></thead><tbody id="watchlist-list"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="page-heading"><div><small>CONFIGURATION</small><h2>Methodology and settings</h2></div></div>
+      <article class="panel settings-panel">
+        <h3>Data source</h3>
+        <p>Yahoo Finance through yfinance. Prices are latest available provider closes unless a data source explicitly provides a live quote.</p>
+        <h3>Local storage</h3>
+        <p>Holdings, transactions, watchlist entries, and settings are stored in <code>portfolio_analyzer.sqlite3</code> beside this app.</p>
+        <h3>Calculation method</h3>
+        <p>Unrealized P/L uses market value minus local cost basis. The transaction-ledger preview uses FIFO and is not tax-lot reporting. Risk metrics use clearly disclosed assumptions.</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
