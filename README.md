@@ -12,6 +12,19 @@ A local educational portfolio monitor and stock research terminal built with Str
 
 This app is educational research software. It does not place orders or provide tax, investment, or financial advice.
 
+## One-click Windows launch
+
+After cloning or downloading this repository:
+
+1. Double-click `launch_app.bat`.
+2. On the first launch, it creates `.venv` and installs `requirements.txt` automatically.
+3. It opens `http://localhost:8504` in the default browser.
+4. Keep the launcher terminal open while using the app.
+
+For a setup-only step, double-click `setup_windows.bat`. It does not start the app.
+
+The repository also includes [START_HERE.txt](START_HERE.txt) with this same short launch instruction.
+
 ## Windows PowerShell setup
 
 Python 3.10 or newer is recommended. Open PowerShell in the project folder.
@@ -21,17 +34,7 @@ python -m venv .venv
 & ".\.venv\Scripts\Activate.ps1"
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-& ".\.venv\Scripts\python.exe" -m streamlit run .\portfolio_research_analyzer.py
-
-## Custom brokerage-style web interface
-
-The custom hosted interface uses FastAPI and a local HTML/CSS/JavaScript frontend. Start it with:
-
-```powershell
-& ".\.venv\Scripts\python.exe" -m uvicorn web_app:app --host 127.0.0.1 --port 8505
-```
-
-Open `http://127.0.0.1:8505`. It keeps the same SQLite database and yfinance provider and does not require a paid account.
+& ".\.venv\Scripts\python.exe" -m streamlit run .\portfolio_research_analyzer.py --server.port 8504
 ```
 
 PowerShell execution-policy error:

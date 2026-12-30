@@ -1,0 +1,6 @@
+Double-click launch_app.bat to open the Portfolio Analyzer.
+
+The first launch will create .venv and install requirements if needed.
+The app opens at http://localhost:8504.
+Keep the launcher terminal open while using the app.
+Close the terminal window to stop the app.
